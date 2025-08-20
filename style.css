@@ -1,0 +1,192 @@
+@import url('https://fonts.googleapis.com/css2?family=El+Messiri&display=swap');
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'El Messiri', sans-serif;
+  direction: rtl;
+  color: #f0f8ff;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  background: #007bff;
+}
+
+#background-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  opacity: 0.6;
+  transition: opacity 0.8s ease;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: -1;
+}
+
+.container {
+  position: relative;
+  max-width: 400px;
+  margin: 40px auto;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 20px 25px;
+  border-radius: 15px;
+  box-shadow: 0 8px 32px 0 rgba(0, 123, 255, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  text-align: center;
+  color: #f0f8ff;
+  user-select: none;
+}
+
+.container h1 {
+  font-weight: 700;
+  font-size: 2.2rem;
+  margin-bottom: 20px;
+  letter-spacing: 1.2px;
+  text-shadow: 0 0 5px rgba(0, 123, 255, 0.7);
+}
+select {
+  width: 100%;
+  padding: 10px 18px;
+  font-size: 17px;
+  border-radius: 10px;
+  border: 2px solid #3399ff;
+  background: rgba(255, 255, 255, 0.3);
+  color: #fcfcfc;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  appearance: none;
+  transition: all 0.3s ease;
+}
+
+select:hover, select:focus {
+  border-color: #007bff;
+  background: rgba(0, 0, 0, 0.684);
+  box-shadow: 0 0 10px rgba(0, 123, 255, 0.7);
+  outline: none;
+}
+
+
+
+select option {
+  color: #e6e6e6;
+}
+
+.weather-info {
+  font-size: 1rem;
+  text-align: right;
+  line-height: 1.6;
+}
+
+.weather-info p {
+  margin: 6px 0;
+}
+
+.map-container {
+  height: 180px;
+  margin-top: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 10px rgba(0,123,255,0.2);
+}
+
+footer {
+  position: fixed;
+  bottom: 10px;
+  width: 100%;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: 75%;
+    padding-top: 10px;   /* تقليل البادينج من فوق */
+    padding-bottom:135px; /* تقليل البادينج من تحت */
+    max-height: 400px;   /* تحديد أقصى ارتفاع */
+    overflow-y: hidden;    /* لو المحتوى أكبر من الارتفاع يبقى يطلع scrollbar */
+  }
+
+
+
+
+  .map-container {
+    height: 120px !important; /* خفّض ارتفاع الخريطة أكتر */
+    margin-bottom: 80px !important; /* زيادة المسافة تحت الخريطة عشان الفوتر */
+  }
+
+  select {
+    font-size: 15px; /* تصغير الخط شوي */
+  }
+
+  .weather-info {
+    font-size: 0.9rem; /* تصغير الخط شوي */
+  }
+
+  .social-icons a {
+    font-size: 1rem;
+    margin: 0 6px;
+  }
+}
+
+.social-icons a {
+  color: #a6c8ff;
+  margin: 0 10px;
+  font-size: 1.3rem;
+  transition: color 0.3s ease;
+  text-decoration: none;
+}
+
+.social-icons a:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .social-icons a {
+    font-size: 1.1rem;
+    margin: 0 8px;
+  }
+}
+.fade-out {
+  opacity: 0 !important;
+  transition: opacity 1.2s ease-in-out !important;
+}
+.mute-button {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 9999;
+  font-size: 18px;
+  transition: background-color 0.3s;
+}
+
+/* لما الموبايل يكون عرضه 768px أو أقل */
+@media (max-width: 768px) {
+  .mute-button {
+    top: auto;        /* نشيل top */
+    bottom: 20px;     /* نحطه تحت */
+    left: 20px;       /* يفضل على الشمال */
+  }
+}
+
+.mute-button:hover {
+  background-color: rgba(0, 0, 0, 0.8);
+}

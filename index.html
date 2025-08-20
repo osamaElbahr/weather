@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlueSky - حالة الطقس</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="صور/شمس.png" type="image/png" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Font Awesome for social icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+
+  <video id="background-video" autoplay muted loop></video>
+  <div class="overlay"></div>
+
+  <div class="container">
+    <h1>حالة الطقس</h1>
+
+    <select id="city" onchange="showWeather()">
+      <option value="">اختر المدينة</option>
+      <option value="Cairo">Cairo</option>
+      <option value="London">London</option>
+      <option value="Berlin">Berlin</option>
+      <option value="Beijing">Beijing</option>
+      <option value="New York">New York</option>
+      <option value="Tokyo">Tokyo</option>
+      <option value="Paris">Paris</option>
+      <option value="Moscow">Moscow</option>
+      <option value="Dubai">Dubai</option>
+      <option value="Rome">Rome</option>
+    </select>
+
+    <div id="weather" class="weather-info"></div>
+    <div id="map" class="map-container"></div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <audio id="weather-audio" autoplay loop hidden></audio>
+
+  <button id="mute-btn" class="mute-button" aria-label="كتم الصوت">
+    <i class="fas fa-volume-up"></i>
+  </button>
+
+  <footer>
+    <div class="social-icons">
+      <a href="https://www.facebook.com/osama.g.elbahr" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+      <a href="https://wa.me/201205662464" target="_blank" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+      <a href="https://tiktok.com/@YourProfile" target="_blank" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+      <a href="https://www.linkedin.com/in/osama-elbahr-514a6b264/" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+    </div>
+    <p>Created by Osama Bhoor</p>
+  </footer>
+
+  <script>
+    const cityData = {
+      "Cairo": {
+        temp: 30, humidity: 20, population: "9.5 مليون", description: "مشمس",
+        video: "صور/مشمس.mp4", sound: "sounds/birds.mp3", timezone: "Africa/Cairo", lat: 30.0444, lon: 31.2357 
+      },
+      "London": {
+        temp: 18, humidity: 60, population: "8.9 مليون", description: "غيوم",
+        video: "صور/غيوم.mp4", sound: "sounds/wind.mp3", timezone: "Europe/London", lat: 51.5074, lon: -0.1278
+      },
+      "Berlin": {
+        temp: 22, humidity: 55, population: "3.6 مليون", description: "ممطر",
+        video: "صور/ممطر.mp4", sound: "sounds/rain.mp3", timezone: "Europe/Berlin", lat: 52.52, lon: 13.4050
+      },
+      "Beijing": {
+        temp: 28, humidity: 40, population: "21.5 مليون", description: "مشمس",
+        video: "صور/مشمس.mp4", sound: "sounds/birds.mp3", timezone: "Asia/Shanghai", lat: 39.9042, lon: 116.4074
+      },
+      "New York": {
+        temp: 25, humidity: 50, population: "8.3 مليون", description: "غيوم",
+        video: "صور/غيوم.mp4", sound: "sounds/wind.mp3", timezone: "America/New_York", lat: 40.7128, lon: -74.0060
+      },
+      "Tokyo": {
+        temp: 26, humidity: 45, population: "14 مليون", description: "ممطر",
+        video: "صور/ممطر.mp4", sound: "sounds/rain.mp3", timezone: "Asia/Tokyo", lat: 35.6895, lon: 139.6917
+      },
+      "Paris": {
+        temp: 20, humidity: 52, population: "2.1 مليون", description: "غيوم",
+        video: "صور/غيوم.mp4", sound: "sounds/wind.mp3", timezone: "Europe/Paris", lat: 48.8566, lon: 2.3522
+      },
+      "Moscow": {
+        temp: -5, humidity: 70, population: "12.5 مليون", description: "ثلج",
+        video: "صور/تلج.mp4", sound: "sounds/snow.mp3", timezone: "Europe/Moscow", lat: 55.7558, lon: 37.6173
+      },
+      "Dubai": {
+        temp: 35, humidity: 10, population: "3.3 مليون", description: "مشمس",
+        video: "صور/مشمس.mp4", sound: "sounds/birds.mp3", timezone: "Asia/Dubai", lat: 25.276987, lon: 55.296249
+      },
+      "Rome": {
+        temp: 23, humidity: 50, population: "2.8 مليون", description: "ممطر",
+        video: "صور/ممطر.mp4", sound: "sounds/rain.mp3", timezone: "Europe/Rome", lat: 41.9028, lon: 12.4964
+      }
+    };
+
+    const defaultVideo = "صور/الارض.mp4";
+    const bgVideo = document.getElementById("background-video");
+    const weatherDiv = document.getElementById("weather");
+    const citySelect = document.getElementById("city");
+    const audio = document.getElementById("weather-audio");
+    let clockInterval = null;
+
+    let map = L.map('map').setView([20, 0], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+    let marker = null;
+
+    // تشغيل الفيديو والصوت الافتراضي عند التحميل
+    window.onload = () => {
+      bgVideo.src = defaultVideo;
+      bgVideo.load();
+      bgVideo.play();
+
+      // زر كتم الصوت - نربطه بعد تحميل الصفحة
+      const muteBtn = document.getElementById("mute-btn");
+      muteBtn.addEventListener("click", () => {
+        audio.muted = !audio.muted;
+        const icon = muteBtn.querySelector("i");
+        if (audio.muted) {
+          icon.classList.remove("fa-volume-up");
+          icon.classList.add("fa-volume-mute");
+        } else {
+          icon.classList.remove("fa-volume-mute");
+          icon.classList.add("fa-volume-up");
+        }
+      });
+    };
+
+    // تشغيل الصوت الافتراضي بعد أول تفاعل من المستخدم
+    document.addEventListener("click", function initAudio() {
+      audio.src = "sounds/ambient.mp3";
+      audio.load();
+      audio.play();
+      document.removeEventListener("click", initAudio);
+    });
+
+    function updateClock(timezone) {
+      const now = new Date();
+      const time = new Intl.DateTimeFormat('ar-EG', {
+        timeZone: timezone,
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric'
+      }).format(now);
+      const clockElement = document.getElementById('clock');
+      if (clockElement) {
+        clockElement.textContent = `الساعة الآن: ${time}`;
+      }
+    }
+
+    function showWeather() {
+      const city = citySelect.value;
+
+      if (!city || !cityData[city]) {
+        weatherDiv.innerHTML = "";
+        clearInterval(clockInterval);
+
+        bgVideo.classList.add("fade-out");
+        setTimeout(() => {
+          bgVideo.src = defaultVideo;
+          bgVideo.load();
+          bgVideo.play();
+        }, 1200);
+        setTimeout(() => {
+          bgVideo.classList.remove("fade-out");
+        }, 1500);
+
+        map.setView([20, 0], 2);
+        if (marker) map.removeLayer(marker);
+
+        audio.pause();
+        audio.src = "sounds/ambient.mp3";
+        audio.load();
+        audio.play();
+
+        return;
+      }
+
+      const data = cityData[city];
+
+      weatherDiv.innerHTML = `
+        <h2>${city}</h2>
+        <p><strong>درجة الحرارة:</strong> ${data.temp}°C</p>
+        <p><strong>الرطوبة:</strong> ${data.humidity}%</p>
+        <p><strong>عدد السكان:</strong> ${data.population}</p>
+        <p><strong>حالة الطقس:</strong> ${data.description}</p>
+        <p id="clock">الساعة الآن: ...</p>
+      `;
+
+      clearInterval(clockInterval);
+      updateClock(data.timezone);
+      clockInterval = setInterval(() => updateClock(data.timezone), 1000);
+
+      bgVideo.classList.add("fade-out");
+      setTimeout(() => {
+        bgVideo.src = data.video;
+        bgVideo.load();
+        bgVideo.play();
+      }, 1200);
+      setTimeout(() => {
+        bgVideo.classList.remove("fade-out");
+      }, 1500);
+
+      map.setView([data.lat, data.lon], 8);
+      if (marker) map.removeLayer(marker);
+      marker = L.marker([data.lat, data.lon]).addTo(map)
+        .bindPopup(`${city}`)
+        .openPopup();
+
+      audio.pause();
+      audio.src = data.sound;
+      audio.load();
+      audio.play();
+    }
+  </script>
+
+</body>
+</html>
